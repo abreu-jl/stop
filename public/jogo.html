@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f1e7" />
+    <title>STOP! · Sala de jogo</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314172b'/%3E%3Ctext x='50' y='69' font-size='54' text-anchor='middle' fill='%23ffd43b' font-family='Arial,sans-serif' font-weight='900'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="game-page">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand-mini" href="/" aria-label="STOP!">
+          STOP<span>!</span>
+        </a>
+
+        <div class="topbar__meta">
+          <button
+            id="chip-sala"
+            class="chip chip--room"
+            type="button"
+            title="Copiar código da sala"
+            hidden
+          >
+            sala <strong id="chip-codigo">----</strong>
+          </button>
+          <span id="chip-rodada" class="chip" hidden>rodada 1/10</span>
+          <span class="user-chip" title="Jogador desta sessão">
+            <span id="avatar-usuario" class="avatar">?</span>
+            <span id="nome-usuario">jogador</span>
+          </span>
+          <form id="form-sair" action="/sair" method="post">
+            <button type="submit" class="icon-button" title="Sair do jogo">
+              <span aria-hidden="true">↪</span>
+              <span class="sr-only">Sair do jogo</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <div id="banner-conexao" class="connection-banner" role="status" hidden>
+      Conexão perdida. Tentando reconectar…
+    </div>
+
+    <main class="app-main">
+      <div id="toasts" class="toast-stack" aria-live="polite"></div>
+
+      <section id="view-carregando" class="view view--active loading-view">
+        <div class="loader" aria-hidden="true"><span></span></div>
+        <p>Preparando sua mesa…</p>
+      </section>
+
+      <section
+        id="view-lobby"
+        class="view"
+        aria-labelledby="lobby-titulo"
+      >
+        <div class="lobby-grid">
+          <section class="panel lobby-panel">
+            <div id="lobby-sem-sala">
+              <p class="eyebrow">Primeiro passo</p>
+              <h1 id="lobby-titulo">Monte sua mesa</h1>
+              <p class="lead">
+                Crie uma sala e convide seus amigos, ou entre com o código que
+                alguém já compartilhou.
+              </p>
+
+              <button
+                id="btn-criar-sala"
+                class="btn btn--primary btn--wide btn--tall"
+                type="button"
+              >
+                Criar uma sala
+                <span aria-hidden="true">→</span>
+              </button>
+
+              <div class="or-divider"><span>ou entre com um código</span></div>
+
+              <form id="form-entrar-sala" class="join-form">
+                <label class="sr-only" for="input-codigo-sala"
+                  >Código da sala</label
+                >
+                <input
+                  id="input-codigo-sala"
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="4"
+                  pattern="[A-Za-z0-9]{4}"
+                  placeholder="ABCD"
+                  aria-label="Código da sala"
+                  required
+                />
+                <button type="submit" class="btn btn--dark">Entrar</button>
+              </form>
+
+              <p class="tiny-note">
+                Salas de 2 a 8 jogadores. A partida tem 10 rodadas.
+              </p>
+            </div>
+
+            <div id="lobby-na-sala" hidden>
+              <div class="lobby-room-head">
+                <div>
+                  <p class="eyebrow">Sala de espera</p>
+                  <h1>Sala pronta?</h1>
+                  <p class="lead lead--tight">
+                    Compartilhe o código abaixo. A partida começa quando o
+                    anfitrião quiser.
+                  </p>
+                </div>
+
+                <div class="room-code-box">
+                  <span>Código da sala</span>
+                  <strong id="sala-codigo">----</strong>
+                  <button id="btn-copiar-codigo" type="button" class="copy-btn">
+                    copiar
+                  </button>
+                </div>
+              </div>
+
+              <div class="players-heading">
+                <h2>
+                  Jogadores
+                  <span id="lobby-contador" class="counter">0/8</span>
+                </h2>
+                <span class="tiny-note">mínimo: 2 conectados</span>
+              </div>
+
+              <ul id="lista-jogadores" class="player-list"></ul>
+
+              <div class="letter-settings">
+                <div class="letter-settings__head">
+                  <div>
+                    <p class="eyebrow">Sorteio de letras</p>
+                    <h2>Letras da partida</h2>
+                  </div>
+                  <span id="letras-resumo" class="tiny-note"></span>
+                </div>
+                <p id="letras-descricao" class="tiny-note letter-settings__hint">
+                  Clique em uma letra para excluí-la ou liberá-la. Uma letra é
+                  sorteada no início de cada rodada.
+                </p>
+                <div
+                  id="letras-grid"
+                  class="letter-grid"
+                  role="group"
+                  aria-label="Letras disponíveis para sorteio"
+                ></div>
+                <p class="tiny-note letter-settings__note">
+                  No CEP, vale o nome de uma cidade, estado ou país — também
+                  começando com a letra sorteada.
+                </p>
+              </div>
+
+              <div class="lobby-actions">
+                <button
+                  id="btn-iniciar-jogo"
+                  class="btn btn--primary btn--wide"
+                  type="button"
+                >
+                  Começar partida
+                  <span aria-hidden="true">→</span>
+                </button>
+                <p id="lobby-espera-host" class="waiting-host" hidden>
+                  Aguardando o anfitrião iniciar a partida…
+                </p>
+                <button id="btn-sair-sala" type="button" class="text-button">
+                  Sair desta sala
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel rules-panel">
+            <p class="eyebrow">Do que você precisa</p>
+            <h2>Como funciona o STOP</h2>
+
+            <ol class="rules-list">
+              <li>
+                <span class="rule-number">01</span>
+                <div>
+                  <strong>Preencha as 8 categorias</strong>
+                  <p>
+                    Comece cada resposta com a letra sorteada, inclusive o CEP:
+                    cidade, estado ou país.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="rule-number">02</span>
+                <div>
+                  <strong>Corra contra o relógio</strong>
+                  <p>
+                    Cada rodada tem 90 segundos. O primeiro que enviar tudo
+                    grita STOP e encerra a rodada na hora.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="rule-number">03</span>
+                <div>
+                  <strong>Descubra quem pensou igual</strong>
+                  <p>
+                    As respostas aparecem uma coluna por vez. O placar é somado
+                    no seu navegador.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="rules-score">
+              <div class="rules-score__item">
+                <span class="points-pill points-pill--unique">+10</span>
+                <p><strong>Resposta única</strong> ninguém mais escolheu</p>
+              </div>
+              <div class="rules-score__item">
+                <span class="points-pill points-pill--equal">+5</span>
+                <p><strong>Resposta repetida</strong> outro jogador escolheu</p>
+              </div>
+            </div>
+
+            <div class="tip-box">
+              <span aria-hidden="true">✦</span>
+              <p>
+                Acentos, maiúsculas e pontuação não fazem diferença na
+                comparação.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section
+        id="view-jogo"
+        class="view"
+        aria-labelledby="jogo-titulo"
+      >
+        <header class="game-head">
+          <div>
+            <p id="jogo-eyebrow" class="eyebrow">Rodada 1 de 10</p>
+            <h1 id="jogo-titulo">Prepare as respostas.</h1>
+            <p class="lead lead--tight" id="jogo-subtitulo">
+              Seja específico. Respostas inéditas valem mais.
+            </p>
+          </div>
+
+          <div class="timer-wrap">
+            <div
+              id="timer-orb"
+              class="timer-orb"
+              style="--progress: 100"
+              aria-hidden="true"
+            >
+              <div class="timer-orb__inner">
+                <span id="timer-texto">01:30</span>
+                <small>restantes</small>
+              </div>
+            </div>
+            <span id="timer-status" class="sr-only" role="timer"
+              >90 segundos restantes</span
+            >
+          </div>
+        </header>
+
+        <div id="letra-rodada" class="letter-banner">
+          <span class="letter-banner__tag">Letra sorteada</span>
+          <strong id="letra-rodada-valor" class="letter-banner__value">A</strong>
+          <p class="letter-banner__hint">
+            Comece todas as respostas com
+            <strong id="letra-rodada-nome">A</strong> — inclusive o CEP (cidade,
+            estado ou país).
+          </p>
+        </div>
+
+        <div class="game-statusbar">
+          <div id="prontos-status" class="ready-status">
+            <span class="ready-status__dot"></span>
+            <span id="prontos-texto">0 de 0 enviaram</span>
+          </div>
+          <div id="players-badge" class="players-badge"></div>
+          <button
+            id="btn-encerrar-rodada"
+            type="button"
+            class="btn btn--quiet btn--small"
+            hidden
+          >
+            Encerrar rodada
+          </button>
+        </div>
+
+        <form id="form-respostas" class="answers-form" novalidate>
+          <div id="categorias-grid" class="categorias-grid"></div>
+
+          <div class="submit-bar">
+            <p>
+              <span aria-hidden="true">⌁</span>
+              Respostas repetidas valem 5; únicas valem 10.
+            </p>
+            <button
+              id="btn-enviar-respostas"
+              class="btn btn--primary"
+              type="submit"
+            >
+              Enviar respostas
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <div id="aguardando-envio" class="waiting-panel" hidden>
+          <div class="waiting-panel__icon" aria-hidden="true">✓</div>
+          <div>
+            <strong>Respostas enviadas!</strong>
+            <p id="aguardando-texto">
+              Agora é só esperar os outros jogadores.
+            </p>
+          </div>
+          <div class="waiting-dots" aria-hidden="true">
+            <i></i><i></i><i></i>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="view-revelacao"
+        class="view"
+        aria-labelledby="reveal-titulo"
+      >
+        <header class="reveal-head">
+          <div>
+            <p id="reveal-eyebrow" class="eyebrow">Rodada 1 encerrada</p>
+            <h1 id="reveal-titulo">Hora de comparar.</h1>
+            <p class="lead lead--tight">
+              As escolhas de todos aparecem uma coluna por vez.
+            </p>
+          </div>
+          <div class="reveal-chips">
+            <span id="reveal-letra" class="chip chip--letter" hidden
+              >letra A</span
+            >
+            <span id="reveal-contador" class="chip chip--accent"
+              >coluna 1 de 8</span
+            >
+          </div>
+        </header>
+
+        <div
+          id="reveal-progresso"
+          class="reveal-progress"
+          role="progressbar"
+          aria-label="Progresso da revelação"
+          aria-valuemin="1"
+          aria-valuemax="8"
+          aria-valuenow="1"
+        ></div>
+
+        <p id="reveal-motivo" class="stop-banner" role="status" hidden></p>
+
+        <div id="reveal-conteudo">
+          <article class="panel reveal-card">
+            <header class="reveal-card__head">
+              <span id="reveal-icone" class="category-icon" aria-hidden="true"
+                >👤</span
+              >
+              <div>
+                <p class="mini-label">Coluna atual</p>
+                <h2 id="reveal-categoria">Nome</h2>
+              </div>
+              <span id="reveal-dica" class="reveal-hint"></span>
+            </header>
+
+            <ul id="reveal-respostas" class="answer-list"></ul>
+          </article>
+
+          <div class="reveal-nav">
+            <button
+              id="btn-reveal-anterior"
+              type="button"
+              class="btn btn--secondary"
+            >
+              ← Anterior
+            </button>
+            <span id="reveal-dica-navegacao" class="tiny-note"></span>
+            <button
+              id="btn-reveal-proximo"
+              type="button"
+              class="btn btn--primary"
+            >
+              Próxima coluna →
+            </button>
+          </div>
+        </div>
+
+        <section id="resumo-rodada" class="summary" hidden>
+          <div class="panel score-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Placar acumulado</p>
+                <h2 id="titulo-placar">Resultado da rodada 1</h2>
+              </div>
+              <span class="local-badge">calculado neste navegador</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="score-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Jogador</th>
+                    <th scope="col">Rodada</th>
+                    <th scope="col">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="corpo-placar"></tbody>
+              </table>
+            </div>
+
+            <p class="score-note">
+              Respostas iguais valem 5 pontos e respostas únicas valem 10. A
+              soma é feita localmente, página por página.
+            </p>
+          </div>
+
+          <article id="vencedor-final" class="winner-card" hidden>
+            <div class="winner-card__confetti" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span class="winner-card__trophy" aria-hidden="true">🏆</span>
+            <p class="eyebrow">Fim da partida</p>
+            <h2 id="vencedor-titulo">Temos um vencedor!</h2>
+            <p id="vencedor-detalhe" class="winner-card__detail"></p>
+            <div id="podio-final" class="podium"></div>
+          </article>
+
+          <div class="next-actions">
+            <button
+              id="btn-proxima-rodada"
+              type="button"
+              class="btn btn--primary btn--tall"
+            >
+              Próxima rodada
+              <span aria-hidden="true">→</span>
+            </button>
+            <button
+              id="btn-nova-partida"
+              type="button"
+              class="btn btn--primary btn--tall"
+              hidden
+            >
+              Jogar novamente
+              <span aria-hidden="true">↻</span>
+            </button>
+            <p id="aguardando-host" class="waiting-host" hidden>
+              Aguardando o anfitrião…
+            </p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/scoring.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

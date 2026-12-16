@@ -1,0 +1,18 @@
+{
+  "name": "stop-em-rede",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Jogo Stop (Adedonha) multiplayer em rede com Express e Redis, pronto para a Vercel.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

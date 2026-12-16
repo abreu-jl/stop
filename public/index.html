@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14172b" />
+    <title>STOP! · Jogo de palavras em rede</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2314172b'/%3E%3Ctext x='50' y='69' font-size='54' text-anchor='middle' fill='%23ffd43b' font-family='Arial,sans-serif' font-weight='900'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="login-page">
+    <div class="login-orb login-orb--yellow" aria-hidden="true"></div>
+    <div class="login-orb login-orb--coral" aria-hidden="true"></div>
+    <div class="login-orb login-orb--teal" aria-hidden="true"></div>
+    <div class="login-grid" aria-hidden="true"></div>
+
+    <main class="login-shell">
+      <section class="brand-hero" aria-labelledby="titulo-boas-vindas">
+        <div class="stop-tiles" aria-hidden="true">
+          <span style="--rotation: -6deg">S</span>
+          <span style="--rotation: 3deg">T</span>
+          <span style="--rotation: -2deg">O</span>
+          <span style="--rotation: 5deg">P</span>
+          <span class="stop-tiles__bang" style="--rotation: -4deg">!</span>
+        </div>
+
+        <p class="hero-kicker">Adedonha em rede</p>
+        <h1 id="titulo-boas-vindas">
+          Uma corrida contra o tempo.<br />
+          <span>Oito categorias.</span> Nenhuma repetição.
+        </h1>
+        <p class="hero-copy">
+          Chame seus amigos, crie uma sala e mostre quem tem o vocabulário
+          mais rápido. Cada resposta única vale mais — e o placar aparece no
+          fim de cada rodada.
+        </p>
+
+        <ul class="hero-stats" aria-label="Resumo do jogo">
+          <li><strong>10</strong><span>rodadas</span></li>
+          <li><strong>8</strong><span>categorias</span></li>
+          <li><strong>10</strong><span>pts por resposta única</span></li>
+        </ul>
+      </section>
+
+      <section class="login-card" aria-labelledby="titulo-entrada">
+        <div class="login-card__top">
+          <span class="mini-label">Jogo em rede</span>
+          <span class="status-dot"><i></i> pronto para jogar</span>
+        </div>
+
+        <h2 id="titulo-entrada">Como podemos te chamar?</h2>
+        <p class="login-card__copy">
+          Seu nome fica salvo nesta sessão e aparece para os outros jogadores
+          da sala.
+        </p>
+
+        <div id="mensagem-erro" class="form-error" role="alert" hidden></div>
+
+        <form action="/entrar" method="post" class="login-form">
+          <label for="nome">Nome do jogador</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">✎</span>
+            <input
+              id="nome"
+              name="nome"
+              type="text"
+              placeholder="Ex.: Marina"
+              minlength="2"
+              maxlength="24"
+              autocomplete="nickname"
+              autofocus
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn--primary btn--wide">
+            Entrar na sala de espera
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <div class="score-legend">
+          <div>
+            <span class="points-pill points-pill--unique">+10</span>
+            <p><strong>Resposta única</strong><br />só você pensou nela</p>
+          </div>
+          <div>
+            <span class="points-pill points-pill--equal">+5</span>
+            <p><strong>Resposta repetida</strong><br />alguém pensou igual</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/login.js" defer></script>
+  </body>
+</html>
